@@ -18,7 +18,17 @@ bash construct_graph/scripts/liftover.sh <ref.fa> <fasta_dir> <spacing_bp> <outd
 - `<ref.fa>`: linear reference
 - `<fasta_dir>`: folder of reference assemblies, one `<hap>.fa` per haplotype
 - `<spacing_bp>`: junction spacing on the linear reference, in bp (e.g. `10000`)
-- `<outdir>`: output graph folder, to pass to `scripts/infer_haplotypes.sh -g`
+- `<outdir>`: output graph folder, to pass to `scripts/infer_haplotypes.sh -g`, whose contents are listed as follows:
+  - **`graph.gfa`: the graph in [GFA format](https://github.com/GFA-spec/GFA-spec), with node sequences**
+  - `node_kmers_0.05_k31.tsv`: sampled k-mers of each node (fraction 0.05, k = 31)
+  - `intermediates/`: files used only to build the graph
+    - `bed/<hap>/<hap>_junctions.bed`: lifted junctions, with the position on `<hap>` in column 7
+    - `junctions_ref.bed`: junctions on the linear reference
+    - `lift_fails.txt`: one line per failed lift (junction name, haplotype)
+    - `order_drops.txt`: junctions dropped by the order check, one per line
+    - `liftover/<hap>/`: nf-LO files, raw CrossMap output and log
+
+The make command installs the following dependencies: [nf-LO](https://github.com/evotools/nf-LO) 1.8.8, Nextflow 26.10.7, Java 17 (Eclipse Temurin), minimap2 2.28, `maf-convert` from LAST, the UCSC Kent tools (v479) and CrossMap 0.7.4.
 
 **Note:** Only the first sequence of each FASTA file is used.
 

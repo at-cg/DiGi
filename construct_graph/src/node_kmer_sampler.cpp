@@ -1,22 +1,9 @@
-// Node k-mers for src/iqp/main.cpp (--graph_kmers), from a DiGi graph folder
-// (panel/<hap>.fa and bed/<hap>/<hap>_junctions.bed, read with graph_file.hpp).
-// - For each non-empty node label: enumerate k-mers (k = 31), canonicalize, keep if FracMinHash hash < scale x 2^32 (scale = 0.05).
-// - Output canonical k-mer **strings**, repeats kept (novel penalty counts occurrences)
+// Samples canonical k-mers of every haplotype node (src/iqp/main.cpp --graph_kmers).
+// Hash and threshold must match src/kmer_sampling/kmer_set_sampling.cpp, so that read
+// and graph k-mers agree. Repeats are kept (the novel penalty counts occurrences).
 //
-// Node ids follow the IQP lattice (same as gfa_const.cpp):
-//   haplotype node (row, col) -> row*(r+1) + col + 1     sequence of [pos[col], pos[col+1])
-// Junction nodes carry no sequence and are not written.
-//
-// Output, one line per node with at least one sampled k-mer:
-//   <node_id>\t<kmer>,<kmer>,...
-//
-// The hash is MurmurHash3_32, seed 0, on the canonical k-mer, with threshold
-// fraction * 2^32, exactly as src/kmer_sampling/kmer_set_sampling.cpp, so the
-// k-mers sampled from reads and from the graph agree (a lower fraction gives a
-// subset of a higher one).
-//
-// Build:  make graph (into construct_graph/bin/), run by construct_graph/scripts/liftover.sh
-// Usage:  node_kmer_sampler <graph_dir> <out.tsv> [fraction=0.05] [k=31]
+// Output: <node_id>\t<kmer>,<kmer>,...   node ids as in gfa_const.cpp
+// Usage:  node_kmer_sampler <work_dir> <fasta_dir> <out.tsv> [fraction=0.05] [k=31]
 
 #include <algorithm>
 #include <cstdint>
@@ -75,26 +62,27 @@ static char complement(char c) {
         case 'A': return 'T';
         case 'C': return 'G';
         case 'G': return 'C';
-        default:  return 'A';  // 'T'
+        default:  return 'A';
     }
 }
 
 int main(int argc, char** argv) {
-    if (argc < 3) {
-        std::cerr << "Usage: " << argv[0] << " <graph_dir> <out.tsv> [fraction=0.05] [k=31]\n";
+    if (argc < 4) {
+        std::cerr << "Usage: " << argv[0] << " <work_dir> <fasta_dir> <out.tsv> [fraction=0.05] [k=31]\n";
         return 1;
     }
-    const std::string graph_dir = argv[1];
-    const std::string out_path = argv[2];
+    const std::string work_dir = argv[1];
+    const std::string fasta_dir = argv[2];
+    const std::string out_path = argv[3];
 
     try {
-        const double fraction = argc > 3 ? std::stod(argv[3]) : 0.05;
-        const int k = argc > 4 ? std::stoi(argv[4]) : 31;
+        const double fraction = argc > 4 ? std::stod(argv[4]) : 0.05;
+        const int k = argc > 5 ? std::stoi(argv[5]) : 31;
         if (fraction <= 0.0 || fraction > 1.0) throw std::runtime_error("fraction must be in (0, 1]");
         if (k < 1) throw std::runtime_error("k must be positive");
         const double threshold = fraction * (static_cast<double>(0xFFFFFFFFUL) + 1.0);
 
-        const HaplotypeGraph g = loadGraph(graph_dir);
+        const HaplotypeGraph g = loadGraph(work_dir, fasta_dir);
         std::ofstream out(out_path);
         if (!out.is_open()) throw std::runtime_error("Cannot write " + out_path);
 
@@ -113,7 +101,7 @@ int main(int argc, char** argv) {
                 std::string line;
                 long long count = 0;
                 for (long long i = start; i + k <= end; ++i) {
-                    bool ok = true;  // only A, C, G, T k-mers
+                    bool ok = true;
                     for (int j = 0; j < k; ++j) {
                         const char c = asm_seq[i + j];
                         if (c != 'A' && c != 'C' && c != 'G' && c != 'T') { ok = false; break; }

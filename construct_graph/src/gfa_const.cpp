@@ -1,16 +1,9 @@
-// Input is a DiGi graph folder (panel/<hap>.fa and bed/<hap>/<hap>_junctions.bed),
-// read with graph_file.hpp. Node ids follow the IQP lattice:
+// Writes the haplotype graph as GFA. Node ids follow the IQP lattice (source and sink left out):
 //   haplotype node (row, col) -> row*(r+1) + col + 1     sequence of [pos[col], pos[col+1])
-//   junction node c           -> H*(r+1) + c + 1         no sequence ("*", LN:i:0)
+//   junction node c           -> H*(r+1) + c + 1         no sequence
+// Haplotype segments are tagged with haplotype name (hp) and assembly range [start, end) (rr).
 //
-//   S <node_id> <seq | *> [LN:i:<len> if *] hp:Z:<hap name> rr:Z:<start>-<end>
-//   S <junction_id> * LN:i:0
-//   L <from_id> + <to_id> + 0M
-// The IQP source (0) and sink are left out, they carry no sequence.
-//
-// Build:  make graph (into construct_graph/bin/), run by construct_graph/scripts/liftover.sh
-// Usage:  gfa_const <graph_dir> <out.gfa> [--no-seq]
-//         --no-seq writes "*" instead of node sequences (smaller file, LN:i: kept)
+// Usage: gfa_const <work_dir> <fasta_dir> <out.gfa> [--no-seq]
 
 #include <fstream>
 #include <iostream>
@@ -18,30 +11,28 @@
 
 #include "graph_file.hpp"
 
-// Node id of junction c: numbered after all H*(r+1) haplotype nodes
 static long long junctionNode(int c, int H, int r) {
     return 1LL * H * (r + 1) + c + 1;
 }
 
 int main(int argc, char** argv) {
-    if (argc < 3) {
-        std::cerr << "Usage: " << argv[0] << " <graph_dir> <out.gfa> [--no-seq]\n";
+    if (argc < 4) {
+        std::cerr << "Usage: " << argv[0] << " <work_dir> <fasta_dir> <out.gfa> [--no-seq]\n";
         return 1;
     }
-    const std::string graph_dir = argv[1];
-    const std::string out_path = argv[2];
-    const bool write_seq = !(argc > 3 && std::string(argv[3]) == "--no-seq");
+    const std::string work_dir = argv[1];
+    const std::string fasta_dir = argv[2];
+    const std::string out_path = argv[3];
+    const bool write_seq = !(argc > 4 && std::string(argv[4]) == "--no-seq");
 
     try {
-        const HaplotypeGraph g = loadGraph(graph_dir);
+        const HaplotypeGraph g = loadGraph(work_dir, fasta_dir);
         const int H = g.H, r = g.r;
 
         std::ofstream out(out_path);
         if (!out.is_open()) throw std::runtime_error("Cannot write " + out_path);
         out << "H\tVN:Z:1.0\n";
 
-        // Segments: one per haplotype node, tagged with its haplotype (hp) and its
-        // range [start, end) on that haplotype's assembly (rr)
         for (int row = 0; row < H; ++row) {
             const GraphHaplotype& h = g.haps[row];
             const std::string seq = write_seq ? loadHaplotypeSequence(h) : std::string();
@@ -54,16 +45,14 @@ int main(int argc, char** argv) {
             }
         }
 
-        // Segments: one empty node per junction
         for (int c = 0; c < r; ++c)
             out << "S\t" << junctionNode(c, H, r) << "\t*\tLN:i:0\n";
 
-        // Links along each haplotype row
         for (int row = 0; row < H; ++row)
             for (int col = 0; col < r; ++col)
                 out << "L\t" << hapNode(row, col, r) << "\t+\t" << hapNode(row, col + 1, r) << "\t+\t0M\n";
 
-        // Links through each junction: every row's column c -> junction c -> every row's column c+1
+        // every row's column c -> junction c -> every row's column c+1
         for (int c = 0; c < r; ++c)
             for (int row = 0; row < H; ++row) {
                 out << "L\t" << hapNode(row, c, r) << "\t+\t" << junctionNode(c, H, r) << "\t+\t0M\n";
