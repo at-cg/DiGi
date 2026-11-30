@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build a graph folder from a linear reference and haplotype assemblies: junctions every
+# Build a graph (<outdir>/graph.gfa) from a linear reference and haplotype assemblies: junctions every
 # <spacing> bp on the reference are lifted to each haplotype (nf-LO chain + CrossMap).
 #
 # Usage: liftover.sh <ref.fa> <fasta_dir> <spacing_bp> <outdir>
@@ -14,7 +14,7 @@ GRAPH_DIR=$(dirname "$SCRIPT_DIR")
 TOOLS="$GRAPH_DIR/bin"
 
 for f in "$TOOLS/CrossMap" "$TOOLS/nextflow" "$GRAPH_DIR/extra/java/bin/java" \
-         "$TOOLS/junction_filter" "$TOOLS/gfa_const" "$TOOLS/node_kmer_sampler"; do
+         "$TOOLS/junction_filter" "$TOOLS/gfa_const"; do
     if [ ! -x "$f" ]; then
         echo "Missing $f: run 'make graph' in the DiGi root" >&2
         exit 1
@@ -117,8 +117,7 @@ done
 
 junction_filter "$WORK" "$FASTA_DIR"
 
-# 5. GFA and node k-mers (fraction and k must match scripts/process_reads.sh)
+# 5. GFA
 
 gfa_const "$WORK" "$FASTA_DIR" "$OUTBASE/graph.gfa"
-node_kmer_sampler "$WORK" "$FASTA_DIR" "$OUTBASE/node_kmers_0.05_k31.tsv" 0.05 31
-echo "Graph folder: $OUTBASE"
+echo "Graph: $OUTBASE/graph.gfa"

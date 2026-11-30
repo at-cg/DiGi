@@ -2,8 +2,9 @@
 
 # Infer a sample's two MHC haplotypes with the recombination-capped IQP
 # (src/iqp/main.cpp) from its read k-mers and the graph node k-mers.
-# Usage: bash run_iqp.sh <graph_dir> <reads_dir> <sample> <out_dir>
-#   graph_dir holds graph.gfa and node_kmers_0.05_k31.tsv (construct_graph/scripts/liftover.sh).
+# Usage: bash run_iqp.sh <graph.gfa> <node_kmers_dir> <reads_dir> <sample> <out_dir>
+#   graph.gfa: graph file (construct_graph/scripts/liftover.sh).
+#   node_kmers_dir is the out_dir of process_graph.sh, holding node_kmers_0.05_k31.tsv.
 #   reads_dir is the out_dir of process_reads.sh, holding
 #   <sample>_read_kmers_0.05_k31.{tsv,stats}.
 #   C1 (missing k-mer penalty) and C2 (novel k-mer penalty) default to cost parameters
@@ -16,10 +17,11 @@
 
 set -euo pipefail
 
-GRAPH="$(realpath "$1")"
-READS_DIR="$(realpath "$2")"
-SAMPLE="$3"
-OUTDIR="$4"
+GFA="$(realpath "$1")"
+KMERS_DIR="$(realpath "$2")"
+READS_DIR="$(realpath "$3")"
+SAMPLE="$4"
+OUTDIR="$5"
 fraction=0.05  # fixed by the node k-mers
 k=31
 R=${R:-10}
@@ -28,8 +30,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BIN="$ROOT/bin/dip_iqp"
 [ -x "$BIN" ] || { echo "missing $BIN, run make in $ROOT first" >&2; exit 1; }
 
-GFA="$GRAPH/graph.gfa"
-GK="$GRAPH/node_kmers_${fraction}_k${k}.tsv"
+GK="$KMERS_DIR/node_kmers_${fraction}_k${k}.tsv"
 SK="$READS_DIR/${SAMPLE}_read_kmers_${fraction}_k${k}.tsv"
 
 for f in "$GFA" "$GK" "$SK"; do

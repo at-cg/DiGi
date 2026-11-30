@@ -178,7 +178,7 @@ std::unordered_set<std::string> loadSk(const std::string& sk_file) {
 }
 
 // 2. Process Graph K-mer file in format: <segment name>\t<multiset of kmers>
-//    (construct_graph/src/node_kmer_sampler.cpp); every name must be a GFA segment
+//    (src/kmer_sampling/node_kmer_sampler.cpp); every name must be a GFA segment
 void processGraphKmers(const std::string& graph_file,
                        const std::unordered_set<std::string>& Sk,
                        std::map<std::string, std::vector<int>>& targetKmerToNodes,

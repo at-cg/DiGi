@@ -1,5 +1,5 @@
 # Build DiGi's C++ tools into bin/
-#   make         k-mer set sampler, IQP solver and KMC. Needs Linux x86-64 and
+#   make         k-mer samplers, IQP solver and KMC. Needs Linux x86-64 and
 #                GCC 8 or newer. Uses the Gurobi install in GUROBI_HOME if set,
 #                otherwise downloads Gurobi into extra/. Downloads KMC into bin/.
 #   make graph   tools for construct_graph/scripts/liftover.sh (nf-LO, CrossMap) into
@@ -16,10 +16,13 @@ GUROBI_HOME ?= $(CURDIR)/extra/gurobi$(subst .,,$(GUROBI_VERSION))/linux64
 KMC_VERSION ?= 3.2.4
 KMC_URL = https://github.com/refresh-bio/KMC/releases/download/v$(KMC_VERSION)/KMC$(KMC_VERSION).linux.x64.tar.gz
 
-all: bin/kmer_set_sampling bin/dip_iqp bin/kmc
+all: bin/kmer_set_sampling bin/node_kmer_sampler bin/dip_iqp bin/kmc
 
 bin/kmc: | bin
 	curl -fL $(KMC_URL) | tar -xz -C bin --strip-components=1 bin/kmc bin/kmc_tools
+
+bin/node_kmer_sampler: src/kmer_sampling/node_kmer_sampler.cpp | bin
+	$(CXX) $(CXXFLAGS) $< -o $@
 
 bin/kmer_set_sampling: src/kmer_sampling/kmer_set_sampling.cpp | bin
 	$(CXX) $(CXXFLAGS) $< -o $@

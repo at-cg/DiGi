@@ -35,9 +35,9 @@ JDK_MAJOR = $(firstword $(subst ., ,$(JDK_VERSION)))
 JDK_URL   = https://github.com/adoptium/temurin$(JDK_MAJOR)-binaries/releases/download/jdk-$(subst +,%2B,$(JDK_VERSION))/OpenJDK$(JDK_MAJOR)U-jdk_x64_linux_hotspot_$(subst +,_,$(JDK_VERSION)).tar.gz
 
 all: $(addprefix bin/,$(KENT_TOOLS)) bin/minimap2 bin/maf-convert bin/CrossMap nf-lo \
-     bin/junction_filter bin/gfa_const bin/node_kmer_sampler
+     bin/junction_filter bin/gfa_const
 
-bin/junction_filter bin/gfa_const bin/node_kmer_sampler: bin/%: src/%.cpp src/graph_file.hpp | bin
+bin/junction_filter bin/gfa_const: bin/%: src/%.cpp src/graph_file.hpp | bin
 	$(CXX) $(CXXFLAGS) $< -o $@
 
 # Downloads are saved under a temporary name, so a failed one is not taken as installed
