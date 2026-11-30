@@ -42,7 +42,7 @@ bash scripts/infer_haplotypes.sh -r1 read1.fq -r2 read2.fq -gfa <graph.gfa> -out
 
 `read1.fq` and `read2.fq` should contain paired-end reads filtered to the MHC region. `<graph.gfa>` is the pangenome graph; `construct_graph/scripts/liftover.sh` builds one from haplotype assemblies. After a successful run, DiGi writes `<prefix>_hap1.fa` and `<prefix>_hap2.fa` to `<out_dir>`.
 
-A pre-built MHC pangenome graph of 54 individuals (108 haplotypes) is available on [Zenodo](https://zenodo.org/records/23974110). Download and extract the archive, then pass the GFA file to `-gfa`.
+A pre-built MHC pangenome graph of 54 individuals (108 haplotypes) is available on [Zenodo](https://zenodo.org/records/23974110). Download and extract `graphs.tar.xz`, then pass `graphs/graph_108_haps.gfa` to `-gfa`.
 
 > [!NOTE]
 > Phasing is reliable within genes but may contain switch errors over long distances, so the two output haplotypes should not be assumed to be phased across the full MHC.
@@ -53,15 +53,15 @@ This example infers the MHC haplotypes of HG002 genome from 10x coverage reads, 
 
 ```bash
 # From the DiGi project folder
-# Download the small graph
-wget <release_url>/graph_18_haps.tar.gz
-tar -xzvf graph_18_haps.tar.gz
+# Download and extract the graphs
+wget <release_url>/graphs.tar.xz
+tar -xJf graphs.tar.xz
 
 # Run inference
 bash scripts/infer_haplotypes.sh \
   -r1 example/data/HG002.MHC_R1.10x.fastq.gz \
   -r2 example/data/HG002.MHC_R2.10x.fastq.gz \
-  -gfa graph_18_haps/graph.gfa -outdir DiGi_TestRun -outname HG002
+  -gfa graphs/graph_18_haps.gfa -outdir DiGi_TestRun -outname HG002
 ```
 
 When the run finishes, the two inferred haplotypes are in `DiGi_TestRun/HG002_hap1.fa` and `DiGi_TestRun/HG002_hap2.fa`. The folder also holds the solver logs and, under `graph/` and `reads/`, intermediate node and read k-mers, which you can ignore.
