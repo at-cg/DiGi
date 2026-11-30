@@ -45,7 +45,7 @@ Build a graph of 18 haplotypes (about ten minutes):
 ```bash
 # From the DiGi root
 make graph
-wget <release_url>/panel_18_haps.tar.xz
+wget https://zenodo.org/records/24690644/files/panel_18_haps.tar.xz
 tar -xJf panel_18_haps.tar.xz
 bash construct_graph/scripts/liftover.sh panel_18_haps/GRCh38_MHC.chr6.fasta panel_18_haps/asms 10000 my_graph
 ```
