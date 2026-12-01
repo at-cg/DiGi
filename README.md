@@ -36,16 +36,20 @@ Optional: To avoid running this command in every new session, add it to your `~/
 ## General usage
 DiGi takes paired-end short reads and an MHC pangenome graph as input:
 
-```bash
-bash scripts/infer_haplotypes.sh -r1 read1.fq -r2 read2.fq -gfa <graph.gfa> -outdir <out_dir> -outname <prefix> 
+```
+bash scripts/infer_haplotypes.sh \
+    -r1 read1.fq \
+    -r2 read2.fq \
+    -gfa <graph.gfa> -outdir <out_dir> -outname <prefix>
 ```
 
-`read1.fq` and `read2.fq` should contain paired-end reads filtered to the MHC region. `<graph.gfa>` is the pangenome graph; `construct_graph/scripts/liftover.sh` builds one from haplotype assemblies. After a successful run, DiGi writes `<prefix>_hap1.fa` and `<prefix>_hap2.fa` to `<out_dir>`.
+`read1.fq` and `read2.fq` should contain paired-end reads filtered to the MHC region, and `<graph.gfa>` should specify the input pangenome graph. After a successful run, DiGi writes `<prefix>_hap1.fa` and `<prefix>_hap2.fa` to `<out_dir>`.
 
-A pre-built MHC pangenome graph of 54 individuals (108 haplotypes) is available on [Zenodo](https://zenodo.org/records/24690644). Download and extract `graphs.tar.xz`, then pass `graphs/graph_108_haps.gfa` to `-gfa`.
+Phasing is reliable within genes but may contain switch errors over long distances, so the two output haplotypes should not be assumed to be phased across the full MHC.
 
-> [!NOTE]
-> Phasing is reliable within genes but may contain switch errors over long distances, so the two output haplotypes should not be assumed to be phased across the full MHC.
+A pre-built MHC pangenome graph of 54 individuals (108 haplotypes) is available on [Zenodo](https://zenodo.org/records/24690644). Download and extract `graphs.tar.xz`, then pass `graphs/graph_108_haps.gfa` to `-gfa`. 
+
+To construct custom pangenome graphs compatible with DiGi, refer to the [documentation](construct_graph/). DiGi does not support pangenome graphs generated using external tools, as it relies on a specific graph structure and metadata established during graph construction.
 
 ## Try DiGi on small data
 
@@ -68,7 +72,7 @@ When the run finishes, the two inferred haplotypes are in `DiGi_TestRun/HG002_ha
 
 ## Algorithm overview
 
-DiGi formulates diploid genome inference as an integer quadratic program (IQP) that jointly reconstructs two haplotypes as mosaic paths through the pangenome graph. The optimization balances agreement between the inferred haplotypes and observed read $k$-mers while limiting recombinations between reference haplotypes.
+DiGi formulates diploid genome inference as an integer quadratic program (IQP), representing the pangenome graph as a haplotype trellis connected by recombination junctions. It jointly reconstructs two haplotypes as mosaic paths through this trellis. The optimization balances agreement between the inferred haplotypes and observed read $k$-mers while limiting recombinations between reference haplotypes.
 
 <p align="center">
   <img src="docs/figures/digi_overview.svg" width="100%" alt="Overview of the DiGi algorithm">
