@@ -77,3 +77,8 @@ DiGi formulates diploid genome inference as an integer quadratic program (IQP), 
 <p align="center">
   <img src="docs/figures/digi_overview.svg" width="100%" alt="Overview of the DiGi algorithm">
 </p>
+
+## Citation
+If you use DiGi, please cite:
+
+> Anandita Mishra, Alexander M. Dilthey, and Chirag Jain. DiGi: An Integer Programming Formulation for Diploid Genome Inference Using a Pangenome Reference. *bioRxiv* (2026). https://doi.org/10.64898/2026.11.15.766871
