@@ -47,9 +47,9 @@ bash scripts/infer_haplotypes.sh \
 
 Phasing is reliable within genes but may contain switch errors over long distances, so the two output haplotypes should not be assumed to be phased across the full MHC.
 
-A pre-built MHC pangenome graph of 54 individuals (108 haplotypes) is available on [Zenodo](https://zenodo.org/records/24690644). Download and extract `graphs.tar.xz`, then pass `graphs/graph_108_haps.gfa` to `-gfa`. 
-
 To construct custom pangenome graphs compatible with DiGi, refer to the [documentation](construct_graph/). DiGi does not support pangenome graphs generated using external tools, as it relies on a specific graph structure and metadata established during graph construction.
+
+A pre-built MHC pangenome graph of 54 individuals (108 haplotypes) is available on [Zenodo](https://zenodo.org/records/24690644). Download and extract `graphs.tar.xz`, then pass `graphs/graph_108_haps.gfa` to `-gfa`. 
 
 ## Try DiGi on small data
 
