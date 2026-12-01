@@ -68,7 +68,7 @@ bash scripts/infer_haplotypes.sh \
   -gfa graphs/graph_18_haps.gfa -outdir DiGi_TestRun -outname HG002
 ```
 
-When the run finishes, the two inferred haplotypes are in `DiGi_TestRun/HG002_hap1.fa` and `DiGi_TestRun/HG002_hap2.fa`. The folder also holds the solver logs and, under `graph/` and `reads/`, intermediate node and read k-mers, which you can ignore.
+When the run finishes, the two inferred haplotypes are written to `DiGi_TestRun/HG002_hap1.fa` and `DiGi_TestRun/HG002_hap2.fa`. The output directory also contains solver logs and intermediate files, including node and read $k$-mers in `DiGi_TestRun/graph/` and `DiGi_TestRun/reads/`, respectively; these intermediate files can be safely ignored.
 
 ## Algorithm overview
 
